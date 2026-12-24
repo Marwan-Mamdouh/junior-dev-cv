@@ -40,7 +40,7 @@ junior-dev-cv/
 python3 scripts/check_cv.py cv.md
 ```
 
-It reports errors (skills not backed by bullets, leftover `[VERIFY]` tags, unfilled placeholders), warnings (filler phrases, weak openers, too many or too long bullets, missing email or phone), and a list of every number in the CV for you to confirm. Exit code is 1 if there are errors.
+It reports errors (skills not backed by bullets, leftover `[VERIFY]` tags, unfilled placeholders), warnings (filler phrases, weak openers, too many or too long bullets, missing email or phone, and AI-polish tells like consecutive colon-headline bullets, contrast crutches, dense semicolons, buzzwords, or repeated bullet openings), and a list of every number in the CV for you to confirm. Exit code is 1 if there are errors.
 
 It checks structure, not truth: it cannot tell whether a number is real. That is still your job.
 

@@ -13,6 +13,8 @@ Checks
   CONFIRM every number in the CV, printed so the candidate can confirm each is real
   WARN   filler phrases, weak bullet openers, >3 bullets per entry, very long bullets,
          missing email or phone in the header block
+  WARN   AI-polish tells: consecutive colon-headline bullets, contrast crutches,
+         >=2 semicolons in a bullet, resume buzzwords, 3+ same-opening bullets in a row
 
 Exit code: 1 if any ERROR, otherwise 0.
 """
@@ -24,6 +26,7 @@ FILLER = [
     "results-driven", "self-motivated", "go-getter", "fast learner", "dynamic",
     "synergy", "responsible for", "worked on", "helped with", "duties included",
     "various", "etc",
+    "spearheaded", "orchestrated", "leveraged", "delve", "cutting-edge", "seamless", "robust",
 ]
 WEAK_STARTS = {
     "responsible", "worked", "helped", "assisted", "participated", "involved",
@@ -139,10 +142,23 @@ def main(path):
             for phrase in FILLER:
                 if re.search(r"\b" + re.escape(phrase) + r"\b", line, re.I):
                     warns.append(f"line {no}: filler phrase '{phrase}'")
+    contrast_res = [
+        re.compile(r"\b(not|rather than)\s+[^.;\n]{1,40},\s*(not|instead of)\b", re.I),
+        re.compile(r"\bnot\b[^.;\n]{1,60},\s*but\b", re.I),
+    ]
+    for name, entries in secs.items():
+        if name is None or "SKILL" in name:
+            continue
+        for no, line in entries:
+            if any(p.search(line) for p in contrast_res):
+                warns.append(f"line {no}: contrast crutch ('not X, but Y' / 'rather than ...'); keep only if needed for disambiguation")
     for name, entries in secs.items():
         if name is None or "SKILL" in name:
             continue
         entry, count = None, 0
+        prev_colon_headline = False
+        run_first = None
+        run_len = 0
         for no, line in entries + [(0, "")]:
             is_bullet = re.match(r"^\s*[-*]\s+(.*)", line)
             if is_bullet:
@@ -151,12 +167,30 @@ def main(path):
                 words = text.split()
                 if len(words) > MAX_WORDS:
                     warns.append(f"line {no}: bullet has {len(words)} words (over {MAX_WORDS})")
-                if words and words[0].strip("*").lower() in WEAK_STARTS:
+                first = words[0].strip("*`'\"").lower() if words else ""
+                if first and first in WEAK_STARTS:
                     warns.append(f"line {no}: weak opener '{words[0]}'; start with a strong action verb")
+                if text.count(";") >= 2:
+                    warns.append(f"line {no}: bullet has {text.count(';')} semicolons; split or trim secondary clauses")
+                is_colon_headline = bool(re.match(r"^[^:\n]{3,35}:\s+", text))
+                if is_colon_headline and prev_colon_headline:
+                    warns.append(f"line {no}: consecutive 'Headline: ...' bullet openers; rewrite one as a direct action/outcome")
+                prev_colon_headline = is_colon_headline
+                if first and first == run_first:
+                    run_len += 1
+                    if run_len == 3:
+                        warns.append(f"line {no}: 3+ consecutive bullets in '{entry or name}' start with '{words[0]}'; vary openings")
+                else:
+                    run_first, run_len = first, 1 if first else 0
             elif line.strip():
                 if count > MAX_BULLETS:
                     warns.append(f"'{entry}': {count} bullets (max {MAX_BULLETS})")
                 entry, count = line.strip()[:60], 0
+                prev_colon_headline = False
+                run_first, run_len = None, 0
+            else:
+                prev_colon_headline = False
+                run_first, run_len = None, 0
         if count > MAX_BULLETS:
             warns.append(f"'{entry}': {count} bullets (max {MAX_BULLETS})")
 

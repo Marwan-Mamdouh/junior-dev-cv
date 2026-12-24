@@ -99,3 +99,9 @@ Reorder sections per the profile table.
 - [ ] No filler adjectives; every bullet shows an action and a result or concrete fact
 - [ ] Tailored to the job description, if one was given
 - [ ] Notes block lists open questions and removed items
+
+## 9. AI-Polish Tell Checks (Rewrite Before Finalizing)
+- **Colon-headline symmetry:** If 2+ bullets in a section start with `Topic: clause`, rewrite at least one into a direct action or outcome statement.
+- **Contrast crutches:** Flag `not X, but Y` / `using X, not Y` patterns; keep only where a real architectural boundary needs clarification.
+- **Dense semicolon stacks:** Split bullets with 2+ semicolons into separate bullets or trim secondary clauses.
+- **Uniform cadence:** Check the first 2–3 words of each bullet in a role; break repetitive parallel templates while keeping facts intact.

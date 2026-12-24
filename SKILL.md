@@ -40,6 +40,14 @@ Produce a clean, single-column CV that parses correctly in applicant tracking sy
 - 2-3 bullets per role or project, each one or two lines.
 - Skip generic tutorial projects unless the user can explain real design decisions in them.
 
+## Naturalness & Anti-AI-Editing Guardrails
+- Avoid defaulting to `"Headline: explanation"` colon openers on consecutive bullets.
+- Avoid sharp contrast framings (`"X, not Y"`, `"rather than Z"`) unless factually necessary for disambiguation.
+- Keep bullets single-focus; avoid chaining multiple semi-independent clauses with semicolons.
+- Vary sentence openings and cadence naturally instead of repeating one verb or rhythm across every role.
+- Keep metrics grounded and specific (ranges, counts, scope); never invent numbers or add fake typos/regressions to "look human."
+- Preserve consistent date formatting, capitalization, and punctuation across the document.
+
 ## Output
 
 Deliver the CV in Markdown (or the format the user asks for), then a short notes block: region and profile chosen, `[VERIFY]` items, skills removed for lack of evidence, items the region file marks unverified that you left to the user, and questions that would strengthen weak bullets.
